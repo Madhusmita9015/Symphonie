@@ -1,0 +1,20 @@
+import { startServer, launch, routes, AUDIO_TAP, sleep, seedLite, check, summary } from "./harness.mjs";
+const { server, port } = await startServer();
+const browser = await launch({ fakeCamera: false });
+const page = await browser.newPage(); await routes(page, { port }); await page.evaluateOnNewDocument(seedLite);
+await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "load" }); await sleep(800);
+const cdp = await page.createCDPSession(); await cdp.send("Performance.enable");
+const metrics = async () => { await cdp.send("HeapProfiler.enable"); await cdp.send("HeapProfiler.collectGarbage"); await sleep(300); const { metrics } = await cdp.send("Performance.getMetrics"); const m = Object.fromEntries(metrics.map((x) => [x.name, x.value])); return { heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(2), nodes: m.Nodes, listeners: m.JSEventListeners }; };
+const keys = await page.$$(".key");
+await keys[0].click(); await sleep(7000);
+const before = await metrics();
+for (let r = 0; r < 14; r++) for (let i = 0; i < 14; i++) { await keys[i].click(); await sleep(35); }   // 196 chords, ~950 oscillators
+await keys[0].click();
+const during = await page.evaluate(() => ({ state: document.querySelector("#chip-audio").innerText }));
+await sleep(9000);
+const after = await metrics();
+console.log({ before, after, during });
+check("heap returns to baseline after 197 chords (no leaked voices)", after.heapMB < before.heapMB + 4, `${before.heapMB} MB -> ${after.heapMB} MB`);
+check("DOM does not grow", after.nodes <= before.nodes + 20, `${before.nodes} -> ${after.nodes}`);
+check("event listeners do not accumulate", after.listeners <= before.listeners + 5, `${before.listeners} -> ${after.listeners}`);
+await browser.close(); server.close(); process.exit(summary() ? 1 : 0);
