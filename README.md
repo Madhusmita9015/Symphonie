@@ -1,12 +1,12 @@
 # Symphonie
 
-### Turn hand gestures into music.
+#### Turn hand gestures into music.
 
 Symphonie is an experimental, browser-native musical interface that translates hand gestures into real-time harmonic output. It uses a webcam for gesture input and synthesizes sound directly in the browser — no physical instrument or backend required.
 
-## Project Status
+# Project Status
 
-🚧 Under development — first MVP.
+## 🚧 Under development — first MVP.
 
 This release represents the initial public implementation. Core interaction and audio pathways are operational, while usability, tracking behaviour and the overall experience remain subject to refinement.
 
