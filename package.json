@@ -1,6 +1,6 @@
 {
   "name": "symphonie",
-  "version": "2.0.0",
+  "version": "0.1.0",
   "description": "Camera-controlled chord player. Finger shapes play 14 chords through MediaPipe hand tracking and Web Audio.",
   "private": true,
   "type": "module",
